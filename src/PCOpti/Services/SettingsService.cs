@@ -13,6 +13,15 @@ public sealed class AppSettings
     public bool CheckForUpdatesOnStartup { get; set; }
     /// <summary>The first-run "this modifies system settings" notice has been accepted.</summary>
     public bool AcceptedDisclaimer { get; set; }
+    /// <summary>Turns off page transitions and other UI motion.</summary>
+    public bool ReduceAnimations { get; set; }
+
+    // Window placement, restored on the next start (only if it's still on a connected screen).
+    public double? WindowLeft { get; set; }
+    public double? WindowTop { get; set; }
+    public double? WindowWidth { get; set; }
+    public double? WindowHeight { get; set; }
+    public bool WindowMaximized { get; set; }
 }
 
 public sealed class SettingsService

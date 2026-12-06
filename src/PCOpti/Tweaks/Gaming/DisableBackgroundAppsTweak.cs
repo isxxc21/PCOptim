@@ -12,6 +12,8 @@ public sealed class DisableBackgroundAppsTweak : RegistryTweak
     public override string Id => "gaming.backgroundapps.off";
     public override string Name => "Disable background Store apps";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Background activity";
+    public override TweakImpact Impact => TweakImpact.Small;
     public override RiskLevel RiskLevel => RiskLevel.Moderate;
 
     public override string Description =>

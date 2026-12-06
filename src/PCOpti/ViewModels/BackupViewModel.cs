@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Text;
+using Microsoft.Win32;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PCOpti.Models;
@@ -7,7 +9,7 @@ using PCOpti.Services;
 
 namespace PCOpti.ViewModels;
 
-public sealed record BackupRow(string Name, string When, string Details);
+public sealed record BackupRow(string Id, string Name, string When, string Details);
 
 public partial class BackupViewModel : PageViewModel
 {
@@ -18,7 +20,7 @@ public partial class BackupViewModel : PageViewModel
     private readonly SettingsService _settings;
     private readonly IDialogService _dialogs;
 
-    /// <summary>Raised after Revert All so the other pages re-read their state.</summary>
+    /// <summary>Raised after Revert All (or a single revert from here) so the other pages re-read their state.</summary>
     public event EventHandler? RevertedAll;
 
     public BackupViewModel(IBackupStore backups, IChangeLog log, RevertAllService revertAll, RestorePointService restore,
@@ -28,6 +30,7 @@ public partial class BackupViewModel : PageViewModel
         _askForRestorePoint = settings.Current.AskForRestorePoint;
         _backups.Changed += (_, _) => System.Windows.Application.Current?.Dispatcher.BeginInvoke(Reload);
         _log.Changed += (_, _) => System.Windows.Application.Current?.Dispatcher.BeginInvoke(Reload);
+        Reload();
     }
 
     public override string Title => "Backup & Restore";
@@ -55,10 +58,70 @@ public partial class BackupViewModel : PageViewModel
             var details = b.Registry.Count > 0
                 ? string.Join("\n", b.Registry.Select(r => $"{r.Location} = {(r.Existed ? r.Value?.ToString() : "(not set)")}"))
                 : string.Join("\n", b.State.Select(kv => $"{kv.Key} = {(string.IsNullOrEmpty(kv.Value) ? "(automatic / empty)" : kv.Value)}"));
-            Backups.Add(new BackupRow(b.DisplayName, b.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"), details));
+            Backups.Add(new BackupRow(b.Id, b.DisplayName, b.CreatedUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm"), details));
         }
         Log.Clear();
         foreach (var e in _log.GetAll().Take(500)) Log.Add(e);
+        Badge = Backups.Count == 0 ? null : Backups.Count.ToString();
+    }
+
+    /// <summary>Reverts just this one change, using the exact values saved before it was made.</summary>
+    [RelayCommand]
+    private async Task RevertOneAsync(BackupRow? row)
+    {
+        if (row is null || IsBusy) return;
+        if (!_dialogs.Confirm($"Revert \"{row.Name}\"?",
+                $"PCOpti will put back the original values it saved:\n\n{row.Details}", confirmText: "Revert"))
+            return;
+
+        IsBusy = true;
+        try
+        {
+            await Task.Run(() => _revertAll.RevertOne(row.Id));
+            SetStatus($"Reverted: {row.Name}.");
+            ToastService.Info($"Reverted: {row.Name}");
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Couldn't revert {row.Name}: {ex.Message}", true);
+            ToastService.Error($"Couldn't revert {row.Name}");
+        }
+        finally { IsBusy = false; }
+        Reload();
+        RevertedAll?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Saves the change log as plain text, e.g. to attach to a bug report.</summary>
+    [RelayCommand]
+    private void ExportLog()
+    {
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export change log",
+            FileName = $"PCOpti-changelog-{DateTime.Now:yyyyMMdd-HHmm}.txt",
+            Filter = "Text file (*.txt)|*.txt",
+            DefaultExt = ".txt",
+        };
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine($"PCOpti {AppInfo.Version} change log, exported {DateTime.Now:yyyy-MM-dd HH:mm}");
+            sb.AppendLine($"Windows {Environment.OSVersion.Version}");
+            sb.AppendLine(new string('-', 60));
+            foreach (var e in _log.GetAll())
+            {
+                sb.AppendLine($"{e.TimeText}  [{e.Action}]  {e.Title}");
+                foreach (var d in e.Details) sb.AppendLine($"    {d}");
+            }
+            File.WriteAllText(dialog.FileName, sb.ToString(), Encoding.UTF8);
+            ToastService.Success("Change log exported");
+        }
+        catch (Exception ex)
+        {
+            SetStatus($"Couldn't save the file: {ex.Message}", true);
+        }
     }
 
     [RelayCommand]

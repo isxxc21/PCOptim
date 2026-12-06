@@ -11,6 +11,8 @@ public sealed class DisableTransparencyTweak : RegistryTweak
     public override string Id => "gaming.transparency.off";
     public override string Name => "Disable transparency effects";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Desktop & visuals";
+    public override TweakImpact Impact => TweakImpact.Small;
     public override RiskLevel RiskLevel => RiskLevel.Safe;
 
     public override string Description =>

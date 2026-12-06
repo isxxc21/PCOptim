@@ -6,7 +6,7 @@ using PCOpti.Tweaks;
 
 namespace PCOpti.ViewModels;
 
-/// <summary>One tweak card: name, description, risk badge, live status and its own Apply / Revert.</summary>
+/// <summary>One tweak card: name, description, risk and impact badges, live status and its own Apply / Revert.</summary>
 public partial class TweakCardViewModel : ObservableObject
 {
     private readonly SafetyGate _gate;
@@ -18,13 +18,20 @@ public partial class TweakCardViewModel : ObservableObject
         UseToggle = useToggle;
     }
 
+    /// <summary>Raised after a successful apply or revert, so the page can update its counters.</summary>
+    public event EventHandler? StateChanged;
+
     public ITweak Tweak { get; }
     public string Name => Tweak.Name;
     public string Description => Tweak.Description;
-    public string? Note => Tweak.Note;
+    public string Group => Tweak.Group;
     public RiskLevel Risk => Tweak.RiskLevel;
     public string RiskText => Tweak.RiskLevel.ToString();
-    /// <summary>Services page shows a switch; Gaming page shows Apply / Revert buttons.</summary>
+    public TweakImpact Impact => Tweak.Impact;
+    public string ImpactText => TweakImpactText.Of(Tweak.Impact);
+    public IReadOnlyList<string> TechnicalDetails => Tweak.TechnicalDetails;
+    public bool HasTechnicalDetails => Tweak.TechnicalDetails.Count > 0;
+    /// <summary>Services page shows a switch; other pages show Apply / Revert buttons.</summary>
     public bool UseToggle { get; }
 
     [ObservableProperty]
@@ -35,29 +42,47 @@ public partial class TweakCardViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(StatusText))]
     private bool _isLoaded;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    private bool _hasBackup;
+
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private bool _isAvailable = true;
     [ObservableProperty] private string? _unavailableReason;
     [ObservableProperty] private string? _errorMessage;
     [ObservableProperty] private string? _successMessage;
-    [ObservableProperty] private bool _hasBackup;
+    [ObservableProperty] private string? _note;
+    [ObservableProperty] private bool _showDetails;
+    /// <summary>False when hidden by the page's search or filter.</summary>
+    [ObservableProperty] private bool _isShown = true;
 
-    public string StatusText => !IsLoaded ? "Checking..." : IsApplied ? "Applied" : "Not applied";
+    /// <summary>
+    /// "Applied by PCOpti" means PCOpti holds a backup and can restore the exact old value.
+    /// "Already set" means Windows was already configured this way (default or changed elsewhere).
+    /// </summary>
+    public string StatusText => !IsLoaded ? "Checking..."
+        : !IsApplied ? "Not applied"
+        : HasBackup ? "Applied by PCOpti"
+        : "Already set";
+
+    [RelayCommand]
+    private void ToggleDetails() => ShowDetails = !ShowDetails;
 
     /// <summary>Reads the real state from the system on a background thread.</summary>
     public async Task RefreshAsync()
     {
         try
         {
-            var (reason, applied, backup) = await Task.Run(() =>
+            var (reason, applied, backup, note) = await Task.Run(() =>
             {
                 var r = Tweak.GetUnavailableReason();
-                return (r, r is null && Tweak.IsApplied(), Tweak.HasBackup);
+                return (r, r is null && Tweak.IsApplied(), Tweak.HasBackup, Tweak.Note);
             });
             UnavailableReason = reason;
             IsAvailable = reason is null;
             IsApplied = applied;
             HasBackup = backup;
+            Note = note;
         }
         catch (Exception ex)
         {
@@ -98,19 +123,24 @@ public partial class TweakCardViewModel : ObservableObject
         {
             if (apply) await _gate.OfferRestorePointAsync();
             await Task.Run(apply ? Tweak.Apply : Tweak.Revert);
+            var needsRestart = Tweak.Note?.Contains("restart", StringComparison.OrdinalIgnoreCase) == true;
             SuccessMessage = apply
-                ? (Note is { Length: > 0 } n && n.Contains("restart", StringComparison.OrdinalIgnoreCase) ? "Applied. Restart your PC to finish." : "Applied.")
+                ? (needsRestart ? "Applied. Restart your PC to finish." : "Applied.")
                 : "Reverted to the previous setting.";
+            if (apply) ToastService.Success($"Applied: {Name}");
+            else ToastService.Info($"Reverted: {Name}");
         }
         catch (Exception ex)
         {
             // Show the problem on this card only; the rest of the app keeps working.
             ErrorMessage = TweakException.From(ex).Message;
+            ToastService.Error($"{Name} failed. See the card for details.");
         }
         finally
         {
             await RefreshAsync();
             IsBusy = false;
+            StateChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 }

@@ -15,6 +15,8 @@ public sealed class ReduceVisualEffectsTweak : RegistryTweak
     public override string Id => "gaming.visualeffects.performance";
     public override string Name => "Reduce visual effects and animations";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Desktop & visuals";
+    public override TweakImpact Impact => TweakImpact.Small;
     public override RiskLevel RiskLevel => RiskLevel.Safe;
 
     public override string Description =>

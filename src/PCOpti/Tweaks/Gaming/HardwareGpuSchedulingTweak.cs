@@ -12,6 +12,8 @@ public sealed class HardwareGpuSchedulingTweak : RegistryTweak
     public override string Id => "gaming.hags";
     public override string Name => "Hardware-Accelerated GPU Scheduling";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Graphics";
+    public override TweakImpact Impact => TweakImpact.Varies;
     public override RiskLevel RiskLevel => RiskLevel.Moderate;
 
     public override string Description =>

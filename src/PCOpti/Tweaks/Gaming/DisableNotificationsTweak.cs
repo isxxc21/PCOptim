@@ -12,6 +12,8 @@ public sealed class DisableNotificationsTweak : RegistryTweak
     public override string Id => "gaming.notifications.off";
     public override string Name => "Disable notification pop-ups";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Background activity";
+    public override TweakImpact Impact => TweakImpact.QualityOfLife;
     public override RiskLevel RiskLevel => RiskLevel.Moderate;
 
     public override string Description =>

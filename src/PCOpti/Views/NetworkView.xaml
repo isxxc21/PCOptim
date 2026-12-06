@@ -10,6 +10,108 @@
             <ProgressBar Style="{StaticResource BusyBar}" Margin="0,14,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
             <ContentControl Margin="0,14,0,0" Content="{Binding}" ContentTemplate="{StaticResource StatusBanner}" Focusable="False" />
 
+            <TextBlock Text="DIAGNOSE" Style="{StaticResource SectionHeader}" Margin="2,4,0,8" />
+
+            <!-- Connection test -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Connection test" Style="{StaticResource CardTitle}" />
+                            <TextBlock Style="{StaticResource BodyText}" Margin="0,6,0,0"
+                                       Text="Pings your router and three public servers 12 times each, and shows average latency, jitter (how much it jumps around) and packet loss. If your router is already slow, the problem is Wi-Fi or local, not the internet. Changes nothing." />
+                        </StackPanel>
+                        <Button Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Top" MinWidth="104" Content="Run test"
+                                Style="{StaticResource PrimaryButton}" Command="{Binding TestConnectionCommand}"
+                                IsEnabled="{Binding IsPinging, Converter={StaticResource InverseBool}}" />
+                    </Grid>
+                    <ProgressBar Style="{StaticResource BusyBar}" Margin="0,12,0,0" Visibility="{Binding IsPinging, Converter={StaticResource BoolToVis}}" />
+                    <ItemsControl ItemsSource="{Binding PingRows}" Margin="0,10,0,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,7" Margin="0,0,0,4" CornerRadius="7" Background="{StaticResource SurfaceBrush}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" /><ColumnDefinition Width="110" /><ColumnDefinition Width="120" /><ColumnDefinition Width="90" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Address}" Margin="8,0,0,0" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Average, StringFormat='avg {0}'}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Jitter, StringFormat='jitter {0}'}" Foreground="{StaticResource SubtleTextBrush}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Loss, StringFormat='loss {0}'}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{StaticResource SubtleTextBrush}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Bad}" Value="True">
+                                                            <Setter Property="Foreground" Value="{StaticResource ModerateBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding PingSummary}" Style="{StaticResource BodyText}" Margin="0,6,0,0"
+                               Visibility="{Binding PingSummary, Converter={StaticResource NotEmptyToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- DNS speed test -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="DNS speed test" Style="{StaticResource CardTitle}" />
+                            <TextBlock Style="{StaticResource BodyText}" Margin="0,6,0,0"
+                                       Text="Times real lookups (Steam, Epic, Discord and others) against your current DNS and the public alternatives, then shows the median. Use it to decide whether switching DNS below is worth it at all. Changes nothing." />
+                        </StackPanel>
+                        <Button Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Top" MinWidth="104" Content="Run test"
+                                Style="{StaticResource PrimaryButton}" Command="{Binding TestDnsCommand}"
+                                IsEnabled="{Binding IsBenchmarking, Converter={StaticResource InverseBool}}" />
+                    </Grid>
+                    <ProgressBar Style="{StaticResource BusyBar}" Margin="0,12,0,0" Visibility="{Binding IsBenchmarking, Converter={StaticResource BoolToVis}}" />
+                    <ItemsControl ItemsSource="{Binding DnsRows}" Margin="0,10,0,0" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="Row" Padding="12,7" Margin="0,0,0,4" CornerRadius="7" BorderThickness="1"
+                                        Background="{StaticResource SurfaceBrush}" BorderBrush="Transparent">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                            <Border Style="{StaticResource Pill}" BorderBrush="{StaticResource SafeBrush}" Margin="0,0,10,0"
+                                                    Visibility="{Binding Fastest, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="Fastest" FontSize="11" Foreground="{StaticResource SafeBrush}" />
+                                            </Border>
+                                            <TextBlock Text="{Binding Median}" MinWidth="70" TextAlignment="Right" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Server}" Margin="8,0,0,0" FontSize="11" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Fastest}" Value="True">
+                                        <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource SafeBrush}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding DnsSummary}" Style="{StaticResource BodyText}" Margin="0,6,0,0"
+                               Visibility="{Binding DnsSummary, Converter={StaticResource NotEmptyToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="FIX AND CONFIGURE" Style="{StaticResource SectionHeader}" />
+
             <!-- Flush DNS -->
             <Border Style="{StaticResource Card}">
                 <Grid>
@@ -58,7 +160,7 @@
                         </Border>
                     </WrapPanel>
                     <TextBlock Style="{StaticResource BodyText}" Margin="0,6,0,0"
-                               Text="Chooses which server turns names like store.steampowered.com into addresses. Cloudflare or Google can be faster and more reliable than some internet providers' DNS for loading pages and logging in. DNS does NOT change your in-game ping, because that depends on the route to the game server. Your current settings are saved before the first change." />
+                               Text="Chooses which server turns names like store.steampowered.com into addresses. Cloudflare, Google or Quad9 can be faster and more reliable than some internet providers' DNS for loading pages and logging in. DNS does NOT change your in-game ping, because that depends on the route to the game server. Your current settings are saved before the first change." />
 
                     <TextBlock Text="CONNECTED ADAPTERS" Style="{StaticResource SectionHeader}" Margin="0,14,0,6" />
                     <ItemsControl ItemsSource="{Binding Adapters}" Focusable="False">
@@ -91,6 +193,8 @@
                     <WrapPanel Margin="0,10,0,0">
                         <Button Content="Use Cloudflare (1.1.1.1)" Style="{StaticResource PrimaryButton}" Command="{Binding UseCloudflareCommand}" Margin="0,0,8,8" />
                         <Button Content="Use Google (8.8.8.8)" Style="{StaticResource PrimaryButton}" Command="{Binding UseGoogleCommand}" Margin="0,0,8,8" />
+                        <Button Content="Use Quad9 (9.9.9.9)" Style="{StaticResource PrimaryButton}" Command="{Binding UseQuad9Command}" Margin="0,0,8,8"
+                                ToolTip="Quad9 also blocks known malware and phishing domains." />
                         <Button Content="Automatic (from router)" Command="{Binding UseAutomaticCommand}" Margin="0,0,8,8" />
                         <Button Content="Restore original DNS" Command="{Binding RestoreOriginalCommand}" Margin="0,0,8,8"
                                 Visibility="{Binding HasDnsBackup, Converter={StaticResource BoolToVis}}" />

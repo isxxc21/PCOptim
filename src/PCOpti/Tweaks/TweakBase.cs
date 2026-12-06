@@ -18,8 +18,14 @@ public abstract class TweakBase : ITweak
     public abstract string Description { get; }
     public abstract TweakCategory Category { get; }
     public abstract RiskLevel RiskLevel { get; }
+    public virtual string Group => "General";
+    public virtual TweakImpact Impact => TweakImpact.Small;
     public virtual string? Warning => null;
     public virtual string? Note => null;
+    public virtual IReadOnlyList<string> TechnicalDetails => Array.Empty<string>();
+
+    /// <summary>Windows 11 starts at build 22000.</summary>
+    protected static bool IsWindows11 => Environment.OSVersion.Version.Build >= 22000;
 
     public virtual string? GetUnavailableReason() => null;
     public abstract bool IsApplied();

@@ -22,7 +22,14 @@ public abstract class ServiceTweak : TweakBase
     protected virtual bool DefaultDelayed => false;
 
     public override TweakCategory Category => TweakCategory.Services;
+    public override string Group => "Safe to set to Manual";
     public override string Id => $"service.{ServiceName.ToLowerInvariant()}";
+
+    public override IReadOnlyList<string> TechnicalDetails => new[]
+    {
+        $"sc.exe config \"{ServiceName}\" start= demand",
+        $"Reads HKLM\\SYSTEM\\CurrentControlSet\\Services\\{ServiceName}\\Start to detect the current start type",
+    };
 
     private string KeyPath => $@"SYSTEM\CurrentControlSet\Services\{ServiceName}";
 

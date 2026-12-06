@@ -11,6 +11,8 @@ public sealed class GameModeTweak : RegistryTweak
     public override string Id => "gaming.gamemode";
     public override string Name => "Enable Game Mode";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Game features";
+    public override TweakImpact Impact => TweakImpact.Small;
     public override RiskLevel RiskLevel => RiskLevel.Safe;
 
     public override string Description =>

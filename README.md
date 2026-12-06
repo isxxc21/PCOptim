@@ -37,15 +37,16 @@ Most "PC boosters" press one big button, change dozens of settings you can't see
 
 | Page | What you can do |
 |------|-----------------|
-| **Home** | Live CPU, RAM, disk and GPU usage and a short guide. |
-| **Gaming Tweaks** | High Performance and Ultimate Performance power plans, Game Mode, Xbox Game Bar shortcuts, Game DVR background recording, Hardware-Accelerated GPU Scheduling, mouse acceleration, visual effects and animations, transparency, background Store apps, notification pop-ups. Each one is separate. |
-| **Startup Apps** | See startup programs from the registry Run keys, Startup folders and Task Scheduler, with publisher, path and an estimated impact. Switch each one on or off, just like Task Manager does. Nothing is deleted. |
-| **Cleaner** | Temp files, Windows Update cache, shader caches (NVIDIA, AMD, DirectX), thumbnail cache, Recycle Bin. Shows the size first, and always asks before deleting. |
-| **Network** | Flush DNS, reset Winsock, and switch DNS between Cloudflare, Google or Automatic. Your original DNS is restored exactly. No placebo "latency tweaks". |
+| **Home** | Live CPU, RAM, disk and GPU usage with 90-second graphs, facts about your PC (GPU driver date, free space, uptime), and **Things worth checking**: real issues like an old GPU driver or background recording, each linked to the fix. No fake score. |
+| **Gaming Tweaks** | High Performance and Ultimate Performance power plans, Game Mode, Xbox Game Bar shortcuts, Game DVR background recording, Hardware-Accelerated GPU Scheduling, power throttling, windowed-game optimizations, mouse acceleration, Sticky Keys shortcuts, visual effects and animations, transparency, background Store apps, notification pop-ups, Memory Integrity (Advanced). Grouped, searchable, each with an honest impact badge and the exact values it changes. |
+| **Windows** | Turn off web results in Start search, Widgets, Delivery Optimization peer uploads, and hibernation (frees several GB). Quieter Windows, not more FPS, and the page says so. |
+| **Startup Apps** | See startup programs from the registry Run keys, Startup folders and Task Scheduler, with publisher, path and an estimated impact. Search, filter, and show any entry in Explorer. Switch each one on or off, just like Task Manager does. Nothing is deleted. |
+| **Cleaner** | Temp files, Windows Update cache, shader caches (NVIDIA, AMD, DirectX), browser caches, crash dumps, error reports, thumbnail cache, Recycle Bin. Shows the size first and always asks before deleting; clean one category or several at once. |
+| **Network** | Connection test (latency, jitter, packet loss) and DNS speed test, so you know whether anything is worth changing. Flush DNS, reset Winsock, and switch DNS between Cloudflare, Google, Quad9 or Automatic. Your original DNS is restored exactly. No placebo "latency tweaks". |
 | **Services** | A short, curated list of services that are safe to set to Manual (Print Spooler, Fax, Remote Registry...), each with an explanation. Critical services are never offered. |
 | **Game Boost** | Close the background apps you pick (and reopen them later), and raise a game's CPU priority. |
-| **Backup & Restore** | Automatic backup before every change, optional System Restore point, a full change log, and **Revert all PCOpti changes**. |
-| **Settings** | Accent colour, a link to this repo, version, and an update check that only notifies you. |
+| **Backup & Restore** | Automatic backup before every change, optional System Restore point, a full change log you can export, revert any single change, and **Revert all PCOpti changes**. |
+| **Settings** | Accent colour, reduce animations, a link to this repo, version, and an update check that only notifies you. Ctrl+1...9 jumps between pages. |
 
 ## Download and install
 

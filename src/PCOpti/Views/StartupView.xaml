@@ -20,14 +20,50 @@
             <ProgressBar Style="{StaticResource BusyBar}" Margin="0,14,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
             <ContentControl Margin="0,14,0,0" Content="{Binding}" ContentTemplate="{StaticResource StatusBanner}" Focusable="False" />
 
+            <!-- Search + filter -->
+            <DockPanel Margin="0,0,0,10" LastChildFill="False">
+                <Grid DockPanel.Dock="Left" Width="300">
+                    <TextBox x:Name="Search" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="30,7,10,7"
+                             ToolTip="Search by name, publisher or command" />
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="13" Margin="10,0,0,0" IsHitTestVisible="False"
+                               VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="Search startup apps..." Margin="31,0,0,0" IsHitTestVisible="False" VerticalAlignment="Center"
+                               Foreground="{StaticResource MutedTextBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=Search}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <RadioButton Style="{StaticResource ChoiceRadio}" Content="All" Command="{Binding SetFilterCommand}" CommandParameter="All"
+                                 IsChecked="{Binding Filter, Mode=OneWay, Converter={StaticResource EqualsParam}, ConverterParameter=All}" />
+                    <RadioButton Style="{StaticResource ChoiceRadio}" Content="Enabled" Command="{Binding SetFilterCommand}" CommandParameter="Enabled"
+                                 IsChecked="{Binding Filter, Mode=OneWay, Converter={StaticResource EqualsParam}, ConverterParameter=Enabled}" />
+                    <RadioButton Style="{StaticResource ChoiceRadio}" Content="Disabled" Command="{Binding SetFilterCommand}" CommandParameter="Disabled"
+                                 IsChecked="{Binding Filter, Mode=OneWay, Converter={StaticResource EqualsParam}, ConverterParameter=Disabled}" />
+                </StackPanel>
+            </DockPanel>
+
             <TextBlock Text="{Binding Summary}" Foreground="{StaticResource SubtleTextBrush}" Margin="2,0,0,4" />
             <TextBlock FontSize="12" Foreground="{StaticResource MutedTextBrush}" Margin="2,0,0,12" TextWrapping="Wrap"
                        Text="Impact is a rough estimate based on the program's size. Windows doesn't let other apps read its own startup measurements. Windows' own scheduled tasks are never listed." />
 
+            <Border Style="{StaticResource Card}" Visibility="{Binding NothingMatches, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Nothing matches your search or filter." HorizontalAlignment="Center" Margin="0,8"
+                           Foreground="{StaticResource SubtleTextBrush}" />
+            </Border>
+
             <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource Card}" Padding="18,12">
+                        <Border Style="{StaticResource Card}" Padding="18,12" Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -39,8 +75,15 @@
                                     <TextBlock FontSize="12" Foreground="{StaticResource SubtleTextBrush}" Margin="0,3,0,0">
                                         <Run Text="{Binding Publisher, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding SourceText, Mode=OneWay}" />
                                     </TextBlock>
-                                    <TextBlock Text="{Binding Command}" FontSize="11" Foreground="{StaticResource MutedTextBrush}" Margin="0,3,0,0"
-                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Command}" FontFamily="Consolas" />
+                                    <DockPanel Margin="0,3,0,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Padding="6,0" Margin="8,0,0,0"
+                                                Command="{Binding OpenLocationCommand}" ToolTip="Show this program's file in Explorer"
+                                                Visibility="{Binding CanOpenLocation, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE838;" FontSize="12" />
+                                        </Button>
+                                        <TextBlock Text="{Binding Command}" FontSize="11" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Command}" FontFamily="Consolas" />
+                                    </DockPanel>
                                     <TextBlock Text="{Binding ErrorMessage}" FontSize="12" Foreground="{StaticResource ErrorBrush}" Margin="0,6,0,0"
                                                TextWrapping="Wrap" Visibility="{Binding ErrorMessage, Converter={StaticResource NotEmptyToVis}}" />
                                 </StackPanel>

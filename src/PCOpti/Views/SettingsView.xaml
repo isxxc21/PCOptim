@@ -48,6 +48,16 @@
                     </ListBox>
                     <TextBlock Style="{StaticResource BodyText}" FontSize="12" Margin="0,10,0,0"
                                Text="PCOpti uses a dark theme designed for gaming setups. The accent colour changes immediately." />
+                                    <DockPanel Margin="0,14,0,0">
+                        <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ReduceAnimations}" />
+                        <StackPanel>
+                            <TextBlock Text="Reduce animations" FontWeight="SemiBold" />
+                            <TextBlock Style="{StaticResource BodyText}" FontSize="12"
+                                       Text="Turns off page transitions. They're also off automatically when Windows animations are turned off." />
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock FontSize="12" Margin="0,14,0,0" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap"
+                               Text="Keyboard: Ctrl+1 to Ctrl+9 jump to the pages in the sidebar, Ctrl+, opens Settings." />
                 </StackPanel>
             </Border>
 

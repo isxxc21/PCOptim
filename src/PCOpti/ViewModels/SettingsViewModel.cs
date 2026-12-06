@@ -16,6 +16,7 @@ public partial class SettingsViewModel : PageViewModel
         _updates = updates;
         _selectedAccent = ThemeService.Accents.FirstOrDefault(a => a.Name == settings.Current.Accent) ?? ThemeService.Accents[0];
         _checkOnStartup = settings.Current.CheckForUpdatesOnStartup;
+        _reduceAnimations = settings.Current.ReduceAnimations;
     }
 
     public override string Title => "Settings";
@@ -27,6 +28,13 @@ public partial class SettingsViewModel : PageViewModel
 
     [ObservableProperty] private AccentOption _selectedAccent;
     [ObservableProperty] private bool _checkOnStartup;
+    [ObservableProperty] private bool _reduceAnimations;
+
+    partial void OnReduceAnimationsChanged(bool value)
+    {
+        _settings.Current.ReduceAnimations = value;
+        _settings.Save();
+    }
     [ObservableProperty] private string? _updateMessage;
     [ObservableProperty] private string? _updateUrl;
 

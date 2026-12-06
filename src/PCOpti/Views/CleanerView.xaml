@@ -17,7 +17,22 @@
                 </StackPanel>
             </DockPanel>
 
-            <TextBlock Text="{Binding TotalText}" Margin="2,16,0,12" FontWeight="SemiBold" />
+            <ContentControl Margin="0,16,0,0" Content="{Binding}" ContentTemplate="{StaticResource StatusBanner}" Focusable="False" />
+
+            <!-- Selection bar -->
+            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,0,0,14" Background="{StaticResource SurfaceBrush}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Command="{Binding CleanSelectedCommand}"
+                            IsEnabled="{Binding HasSelection}" Content="Clean selected..."
+                            ToolTip="Shows every selected category with its size, then asks once before deleting." />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Command="{Binding SelectAllCommand}" Content="Select all / none" Margin="0,0,8,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TotalText}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding SelectedText}" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <ProgressBar Style="{StaticResource BusyBar}" Margin="0,0,0,12" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" /> 
 
             <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
                 <ItemsControl.ItemTemplate>
@@ -25,10 +40,13 @@
                         <Border Style="{StaticResource Card}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <StackPanel>
+                                <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Top" Margin="0,3,14,0"
+                                          ToolTip="Include in &quot;Clean selected&quot;" />
+                                <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding Name}" Style="{StaticResource CardTitle}" />
                                     <TextBlock Text="{Binding Description}" Style="{StaticResource BodyText}" Margin="0,6,0,0" />
                                     <TextBlock Margin="0,10,0,0" FontSize="13">
@@ -51,7 +69,7 @@
                                     <ProgressBar Style="{StaticResource BusyBar}" Margin="0,10,0,0"
                                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Top" MinWidth="104">
+                                <StackPanel Grid.Column="2" Margin="20,0,0,0" VerticalAlignment="Top" MinWidth="104">
                                     <Button Content="Scan" Command="{Binding ScanCommand}" Margin="0,0,0,8" />
                                     <Button Content="Clean..." Style="{StaticResource DangerButton}" Command="{Binding CleanCommand}"
                                             ToolTip="Shows the size and asks for confirmation before deleting anything." />

@@ -237,6 +237,69 @@ public static class CleanTargets
             () => new[] { Path.Combine(Local, "Microsoft", "Windows", "Explorer") },
             pattern: "thumbcache_*.db"),
 
+        new FolderCleanTarget("browsercache", "Browser caches (Chrome, Edge, Brave, Firefox)",
+            "Cached copies of web pages and images. Your history, passwords, cookies and logins are NOT touched. " +
+            "Websites load a little slower the first time afterwards while the cache refills. Close your browsers " +
+            "first for the biggest result; files they're using are skipped.",
+            BrowserCacheFolders),
+
+        new FolderCleanTarget("crashdumps", "Crash dumps",
+            "Memory dumps Windows and apps save after a crash (Minidump, LiveKernelReports, app CrashDumps). Only " +
+            "useful if you're troubleshooting a crash with support. They can be several GB after a driver or GPU crash.",
+            () => new[]
+            {
+                Path.Combine(WinDir, "Minidump"),
+                Path.Combine(WinDir, "LiveKernelReports"),
+                Path.Combine(Local, "CrashDumps"),
+            }),
+
+        new FolderCleanTarget("errorreports", "Windows error reports",
+            "Crash and problem reports Windows has kept or already sent to Microsoft. Safe to delete; they're only " +
+            "used for the Reliability Monitor history.",
+            () => new[]
+            {
+                Path.Combine(ProgramData, "Microsoft", "Windows", "WER", "ReportArchive"),
+                Path.Combine(ProgramData, "Microsoft", "Windows", "WER", "ReportQueue"),
+                Path.Combine(Local, "Microsoft", "Windows", "WER", "ReportArchive"),
+                Path.Combine(Local, "Microsoft", "Windows", "WER", "ReportQueue"),
+            }),
+
         new RecycleBinTarget(),
     };
+
+    /// <summary>Cache folders of every Chromium profile (Default, Profile 1...) and every Firefox profile.</summary>
+    private static IEnumerable<string> BrowserCacheFolders()
+    {
+        var chromiumRoots = new[]
+        {
+            Path.Combine(Local, "Google", "Chrome", "User Data"),
+            Path.Combine(Local, "Microsoft", "Edge", "User Data"),
+            Path.Combine(Local, "BraveSoftware", "Brave-Browser", "User Data"),
+        };
+        foreach (var root in chromiumRoots.Where(Directory.Exists))
+        {
+            IEnumerable<string> profiles;
+            try
+            {
+                profiles = Directory.EnumerateDirectories(root)
+                    .Where(d => Path.GetFileName(d) is "Default" || Path.GetFileName(d).StartsWith("Profile ", StringComparison.Ordinal))
+                    .ToList();
+            }
+            catch { continue; }
+            foreach (var p in profiles)
+            {
+                yield return Path.Combine(p, "Cache");
+                yield return Path.Combine(p, "Code Cache");
+                yield return Path.Combine(p, "GPUCache");
+            }
+        }
+
+        var firefox = Path.Combine(Local, "Mozilla", "Firefox", "Profiles");
+        if (Directory.Exists(firefox))
+        {
+            List<string> profiles;
+            try { profiles = Directory.EnumerateDirectories(firefox).ToList(); } catch { profiles = new(); }
+            foreach (var p in profiles) yield return Path.Combine(p, "cache2");
+        }
+    }
 }

@@ -11,6 +11,8 @@ public sealed class DisableMouseAccelerationTweak : RegistryTweak
     public override string Id => "gaming.mouse.noaccel";
     public override string Name => "Disable mouse acceleration";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Input";
+    public override TweakImpact Impact => TweakImpact.QualityOfLife;
     public override RiskLevel RiskLevel => RiskLevel.Safe;
 
     public override string Description =>

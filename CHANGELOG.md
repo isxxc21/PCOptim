@@ -5,6 +5,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-06
+
+### Added
+- **Windows** page for non-FPS clean-ups: turn off web results in Start search, turn off Widgets / News and interests,
+  limit Delivery Optimization to Microsoft's servers, and turn off hibernation to free the space used by `hiberfil.sys`.
+- New gaming tweaks: turn off power throttling (Moderate), Windows 11 optimizations for windowed games, turn off the
+  Sticky Keys / Filter Keys / Toggle Keys shortcuts, and turn off Memory Integrity (Advanced, with a clear security
+  warning; unavailable when it's locked by policy).
+- New service: Program Compatibility Assistant (set to Manual).
+- **Home**: 90-second history graphs for CPU, RAM, disk and GPU; a "This PC" card (Windows, CPU, GPU and driver date,
+  memory, free space, uptime); and **Things worth checking**, a short list of real issues such as a missing or old GPU
+  driver, background recording, a nearly full drive or many startup apps. Each item links to the page that fixes it.
+  There's still no score.
+- **Network**: a connection test (latency, jitter and packet loss to your router and public servers, with a plain-English
+  verdict) and a DNS speed test comparing your current DNS with Cloudflare, Google and Quad9. Quad9 added to the DNS switcher.
+- **Cleaner**: browser caches (Chrome, Edge, Brave, Firefox), crash dumps and Windows Error Reporting files, and
+  "Clean selected" with a single confirmation that lists every category and its size.
+- **Startup Apps**: search, an All / Enabled / Disabled filter, and "show in Explorer" for each entry.
+- **Backup & Restore**: revert a single change from its row, and export the change log to a text file.
+- Each tweak card now shows an expected-impact badge ("Small gain", "Varies by PC", "Comfort, not FPS"...) and a
+  "What exactly changes" section listing the exact registry values or commands.
+- Tweak pages are grouped into sections (Power, Graphics, Input...) with search and an All / Not applied / Applied filter.
+- Small notifications in the bottom-right corner after an action finishes.
+- Sidebar counters (tweaks applied, startup apps enabled, space to clean, active changes).
+- Keyboard shortcuts: Ctrl+1...Ctrl+9 for the pages, Ctrl+, for Settings.
+- Window size and position are remembered. Subtle page transitions, with a "Reduce animations" setting.
+
+### Changed
+- Tweak status now distinguishes "Applied by PCOpti" (revertible to the saved value) from "Already set" (Windows was
+  already configured that way).
+
 ## [1.0.0] - 2026-11-25
 
 ### Added
@@ -26,5 +57,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Portable single-file `PCOpti.exe` (zip), self-contained, so no .NET install is needed.
 - App icon.
 
-[Unreleased]: https://github.com/isxxc21/PCOptim/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/isxxc21/PCOptim/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/isxxc21/PCOptim/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/isxxc21/PCOptim/releases/tag/v1.0.0

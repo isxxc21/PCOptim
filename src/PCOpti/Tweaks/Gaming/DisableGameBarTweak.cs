@@ -11,6 +11,8 @@ public sealed class DisableGameBarTweak : RegistryTweak
     public override string Id => "gaming.gamebar.off";
     public override string Name => "Disable Xbox Game Bar shortcuts";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Game features";
+    public override TweakImpact Impact => TweakImpact.QualityOfLife;
     public override RiskLevel RiskLevel => RiskLevel.Safe;
 
     public override string Description =>

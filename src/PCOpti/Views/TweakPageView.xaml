@@ -17,9 +17,62 @@
                 </StackPanel>
             </DockPanel>
 
-            <ContentControl Margin="0,18,0,0" Content="{Binding}" ContentTemplate="{StaticResource StatusBanner}" Focusable="False" />
+            <!-- Search + filter -->
+            <DockPanel Margin="0,18,0,0" LastChildFill="False">
+                <Grid DockPanel.Dock="Left" Width="300">
+                    <TextBox x:Name="Search" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="30,7,10,7"
+                             ToolTip="Search by name, description or section" />
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="13" Margin="10,0,0,0" IsHitTestVisible="False"
+                               VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="Search tweaks..." Margin="31,0,0,0" IsHitTestVisible="False" VerticalAlignment="Center"
+                               Foreground="{StaticResource MutedTextBrush}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=Search}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
 
-            <ItemsControl ItemsSource="{Binding Cards}" Focusable="False" />
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center">
+                    <RadioButton Style="{StaticResource ChoiceRadio}" Content="All" IsChecked="{Binding Filter, Mode=OneWay, Converter={StaticResource EqualsParam}, ConverterParameter=All}"
+                                 Command="{Binding SetFilterCommand}" CommandParameter="All" />
+                    <RadioButton Style="{StaticResource ChoiceRadio}" Content="Not applied" IsChecked="{Binding Filter, Mode=OneWay, Converter={StaticResource EqualsParam}, ConverterParameter=NotApplied}"
+                                 Command="{Binding SetFilterCommand}" CommandParameter="NotApplied" />
+                    <RadioButton Style="{StaticResource ChoiceRadio}" Content="Applied" IsChecked="{Binding Filter, Mode=OneWay, Converter={StaticResource EqualsParam}, ConverterParameter=Applied}"
+                                 Command="{Binding SetFilterCommand}" CommandParameter="Applied" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Summary}" VerticalAlignment="Center"
+                           FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
+            </DockPanel>
+
+            <ContentControl Margin="0,14,0,0" Content="{Binding}" ContentTemplate="{StaticResource StatusBanner}" Focusable="False" />
+
+            <ItemsControl ItemsSource="{Binding Groups}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding Name}" Style="{StaticResource SectionHeader}" />
+                            <ItemsControl ItemsSource="{Binding Cards}" Focusable="False" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Style="{StaticResource Card}" Margin="0,14,0,10" Visibility="{Binding NothingMatches, Converter={StaticResource BoolToVis}}">
+                <StackPanel HorizontalAlignment="Center" Margin="0,10">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="26" HorizontalAlignment="Center"
+                               Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Text="Nothing matches your search or filter." Margin="0,10,0,0" HorizontalAlignment="Center"
+                               Foreground="{StaticResource SubtleTextBrush}" />
+                </StackPanel>
+            </Border>
 
             <Border Margin="0,8,0,0" Padding="14,12" CornerRadius="8" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                     Visibility="{Binding Footnote, Converter={StaticResource NotEmptyToVis}}">

@@ -68,6 +68,18 @@ public sealed class MapsBrokerServiceTweak : ServiceTweak
         "to start with Windows. The Maps app still starts it when needed.";
 }
 
+public sealed class CompatibilityAssistantServiceTweak : ServiceTweak
+{
+    public CompatibilityAssistantServiceTweak(TweakContext c) : base(c) { }
+    public override string ServiceName => "PcaSvc";
+    public override string Name => "Program Compatibility Assistant: set to Manual";
+    public override RiskLevel RiskLevel => RiskLevel.Safe;
+    public override string Description =>
+        "Watches programs you run and offers to apply compatibility fixes when an old program fails to install " +
+        "or crashes. Modern games don't need it. On Manual, Windows still starts it when an installer needs it. " +
+        "The saving is a little background CPU and memory.";
+}
+
 public sealed class LinkTrackingServiceTweak : ServiceTweak
 {
     public LinkTrackingServiceTweak(TweakContext c) : base(c) { }

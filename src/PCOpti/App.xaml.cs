@@ -1,4 +1,5 @@
-﻿using System.Windows;
+using System.Diagnostics;
+using System.Windows;
 using System.Windows.Threading;
 using PCOpti.Models;
 using PCOpti.Services;
@@ -23,6 +24,13 @@ public partial class App : Application
     {
         base.OnStartup(e);
         _smokeTest = e.Args.Contains("--smoke-test", StringComparer.OrdinalIgnoreCase);
+        if (_smokeTest)
+        {
+            // Broken bindings fail silently in WPF; in smoke mode they count as failures.
+            PresentationTraceSources.Refresh();
+            PresentationTraceSources.DataBindingSource.Switch.Level = SourceLevels.Error;
+            PresentationTraceSources.DataBindingSource.Listeners.Add(new SmokeBindingListener(this));
+        }
         HookGlobalErrorHandlers();
         // The first-run dialog would otherwise become MainWindow and end the app when it closes.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
@@ -62,13 +70,22 @@ public partial class App : Application
         _stats.Start();
 
         // ---- Pages (generated from the tweak catalog where possible) ----
-        var home = new HomeViewModel(_stats, backups);
+        MainViewModel? main = null;
+        var home = new HomeViewModel(_stats, backups, new SystemInfoService(registry, commands), startup, registry, tweaks,
+            title => main?.NavigateTo(title));
 
         var gaming = new TweakPageViewModel("Gaming Tweaks", "",
             "Each tweak is independent: apply only the ones you want. Every change is backed up first and has its own Revert.",
             "Honest expectations: on a well-configured modern PC most of these give small gains (a few percent, or smoother " +
             "frame times rather than higher FPS). The biggest wins are usually closing background apps and updating GPU drivers.",
             tweaks.Where(t => t.Category == TweakCategory.Gaming).Select(t => new TweakCardViewModel(t, gate, useToggle: false)));
+
+        var windows = new TweakPageViewModel("Windows", "",
+            "Windows features that add clutter, background traffic or disk use. None of these are about FPS; " +
+            "they make Windows quieter and leaner. Each one is independent and revertible.",
+            "Policy-based tweaks (web search, widgets) are the same settings an organisation would set with Group Policy. " +
+            "Windows Settings may show \"Some settings are managed by your organization\" while they are applied; that's expected.",
+            tweaks.Where(t => t.Category == TweakCategory.Windows).Select(t => new TweakCardViewModel(t, gate, useToggle: false)));
 
         var services = new TweakPageViewModel("Services", "",
             "A short, curated list of services that are safe to set to Manual. Manual is not Disabled: Windows still starts " +
@@ -78,7 +95,7 @@ public partial class App : Application
 
         var startupPage = new StartupViewModel(startup, gate);
         var cleaner = new CleanerViewModel(CleanTargets.Create(), dialogs, log);
-        var networkPage = new NetworkViewModel(network, gate, dialogs);
+        var networkPage = new NetworkViewModel(network, new NetworkDiagnostics(), gate, dialogs);
         var boostPage = new GameBoostViewModel(boost, dialogs);
         var backup = new BackupViewModel(backups, log, revertAll, restore, settings, dialogs);
         var settingsPage = new SettingsViewModel(settings, new UpdateChecker());
@@ -87,16 +104,18 @@ public partial class App : Application
         backup.RevertedAll += async (_, _) =>
         {
             await gaming.RefreshCommand.ExecuteAsync(null);
+            await windows.RefreshCommand.ExecuteAsync(null);
             await services.RefreshCommand.ExecuteAsync(null);
             await startupPage.RefreshCommand.ExecuteAsync(null);
         };
 
-        var main = new MainViewModel(new PageViewModel[]
+        main = new MainViewModel(new PageViewModel[]
         {
-            home, gaming, startupPage, cleaner, networkPage, services, boostPage, backup, settingsPage,
+            home, gaming, windows, startupPage, cleaner, networkPage, services, boostPage, backup, settingsPage,
         });
 
         var window = new MainWindow { DataContext = main };
+        window.Attach(settings, main);
         MainWindow = window;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         window.Show();
@@ -134,6 +153,19 @@ public partial class App : Application
                 File.AppendAllText(Path.Combine(AppInfo.DataFolder, "smoke-test.log"), $"{DateTime.Now:u} [{page.Title}] {page.StatusMessage}\n");
         }
         Shutdown(_smokeFailed ? 1 : 0);
+    }
+
+    /// <summary>Collects WPF binding errors during the smoke test.</summary>
+    private sealed class SmokeBindingListener : TraceListener
+    {
+        private readonly App _app;
+        public SmokeBindingListener(App app) => _app = app;
+        public override void Write(string? message) { }
+        public override void WriteLine(string? message)
+        {
+            _app._smokeFailed = true;
+            try { File.AppendAllText(Path.Combine(AppInfo.DataFolder, "smoke-test.log"), $"{DateTime.Now:u} [binding] {message}\n"); } catch { }
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)

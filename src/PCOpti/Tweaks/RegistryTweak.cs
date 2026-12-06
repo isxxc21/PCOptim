@@ -23,6 +23,9 @@ public abstract class RegistryTweak : TweakBase
     /// <summary>The values this tweak writes.</summary>
     public abstract IReadOnlyList<RegistrySetting> Settings { get; }
 
+    public override IReadOnlyList<string> TechnicalDetails =>
+        Settings.Select(s => $"{s.Location} = {s.Applied}").ToList();
+
     /// <summary>Applied only when every value equals its target.</summary>
     public override bool IsApplied() =>
         Settings.All(s => Equals(Ctx.Registry.GetValue(s.Hive, s.Path, s.Name), s.Applied));

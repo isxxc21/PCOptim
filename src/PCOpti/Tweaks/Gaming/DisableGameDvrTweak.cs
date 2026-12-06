@@ -12,6 +12,8 @@ public sealed class DisableGameDvrTweak : RegistryTweak
     public override string Id => "gaming.gamedvr.off";
     public override string Name => "Disable Game DVR background recording";
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Game features";
+    public override TweakImpact Impact => TweakImpact.Varies;
     public override RiskLevel RiskLevel => RiskLevel.Safe;
 
     public override string Description =>

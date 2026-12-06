@@ -58,7 +58,7 @@ public sealed class RiskToBrushConverter : IValueConverter
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }
 
-/// <summary>StartupImpact -> colour.</summary>
+/// <summary>StartupImpact or TweakImpact -> colour.</summary>
 public sealed class ImpactToBrushConverter : IValueConverter
 {
     public object Convert(object value, Type t, object p, CultureInfo c)
@@ -68,6 +68,11 @@ public sealed class ImpactToBrushConverter : IValueConverter
             StartupImpact.High => Color.FromRgb(0xF8, 0x51, 0x49),
             StartupImpact.Medium => Color.FromRgb(0xE3, 0xA2, 0x1A),
             StartupImpact.Low => Color.FromRgb(0x3F, 0xB9, 0x50),
+            TweakImpact.Noticeable => Color.FromRgb(0x3D, 0xDC, 0x84),
+            TweakImpact.Small => Color.FromRgb(0x6C, 0xB6, 0xFF),
+            TweakImpact.Varies => Color.FromRgb(0xE3, 0xA2, 0x1A),
+            TweakImpact.DiskSpace => Color.FromRgb(0xA7, 0x8B, 0xFA),
+            TweakImpact.QualityOfLife => Color.FromRgb(0x8C, 0x96, 0xA5),
             _ => Color.FromRgb(0x8C, 0x96, 0xA5),
         };
         var b = new SolidColorBrush(color);
@@ -96,5 +101,12 @@ public sealed class ActionToBrushConverter : IValueConverter
         return b;
     }
 
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
+}
+
+/// <summary>True when value.ToString() equals the converter parameter (for chip/radio selection).</summary>
+public sealed class EqualsParameterConverter : IValueConverter
+{
+    public object Convert(object? value, Type t, object? p, CultureInfo c) => string.Equals(value?.ToString(), p?.ToString(), StringComparison.Ordinal);
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => Binding.DoNothing;
 }

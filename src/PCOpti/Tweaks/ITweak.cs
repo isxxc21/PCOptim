@@ -17,12 +17,19 @@ public interface ITweak
     /// <summary>Plain-English description, including how big the real-world gain is.</summary>
     string Description { get; }
     TweakCategory Category { get; }
+    /// <summary>Section heading on its page, e.g. "Power" or "Input".</summary>
+    string Group { get; }
     RiskLevel RiskLevel { get; }
+    /// <summary>Honest expectation shown as a badge ("Small gain", "Comfort, not FPS"...).</summary>
+    TweakImpact Impact { get; }
 
     /// <summary>Extra warning shown in the confirmation dialog (Moderate/Advanced tweaks).</summary>
     string? Warning { get; }
     /// <summary>Short note such as "Restart required" shown on the card.</summary>
     string? Note { get; }
+
+    /// <summary>Exactly what is changed (registry values, commands), for the card's "technical details".</summary>
+    IReadOnlyList<string> TechnicalDetails { get; }
 
     /// <summary>Null if the tweak can run on this PC, otherwise the reason it can't.</summary>
     string? GetUnavailableReason();

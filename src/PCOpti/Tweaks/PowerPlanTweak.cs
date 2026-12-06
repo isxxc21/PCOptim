@@ -18,6 +18,14 @@ public abstract partial class PowerPlanTweak : TweakBase
     protected abstract string SchemeGuid { get; }
 
     public override TweakCategory Category => TweakCategory.Gaming;
+    public override string Group => "Power";
+
+    public override IReadOnlyList<string> TechnicalDetails => new[]
+    {
+        $"powercfg /setactive {SchemeGuid}",
+        $"If the plan is hidden: powercfg -duplicatescheme {SchemeGuid} (the copy is deleted on revert)",
+        "The previously active plan is saved and restored on revert",
+    };
 
     [GeneratedRegex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")]
     private static partial Regex GuidRegex();

@@ -10,6 +10,9 @@ public abstract partial class PageViewModel : ObservableObject
     /// <summary>Segoe Fluent / MDL2 glyph for the sidebar.</summary>
     public abstract string Icon { get; }
 
+    /// <summary>Small count shown next to the page in the sidebar (e.g. "4/15"), or null for none.</summary>
+    [ObservableProperty] private string? _badge;
+
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string? _statusMessage;
     [ObservableProperty] private bool _statusIsError;

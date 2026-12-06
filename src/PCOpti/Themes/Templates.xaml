@@ -8,6 +8,7 @@
     <views:NotEmptyToVisibilityConverter x:Key="NotEmptyToVis" />
     <views:PositiveToVisibilityConverter x:Key="PositiveToVis" />
     <views:InverseBoolConverter x:Key="InverseBool" />
+    <views:EqualsParameterConverter x:Key="EqualsParam" />
     <views:RiskToBrushConverter x:Key="RiskBrush" />
     <views:ImpactToBrushConverter x:Key="ImpactBrush" />
     <views:ActionToBrushConverter x:Key="ActionBrush" />
@@ -34,7 +35,7 @@
 
     <!-- ===================== Tweak card ===================== -->
     <DataTemplate DataType="{x:Type vm:TweakCardViewModel}">
-        <Border Style="{StaticResource Card}">
+        <Border Style="{StaticResource Card}" Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -51,6 +52,14 @@
                                 BorderBrush="{Binding Risk, Converter={StaticResource RiskBrush}}">
                             <TextBlock Text="{Binding RiskText}" FontSize="11" FontWeight="SemiBold"
                                        Foreground="{Binding Risk, Converter={StaticResource RiskBrush}}" />
+                        </Border>
+
+                        <!-- Impact badge: what to honestly expect -->
+                        <Border Style="{StaticResource Pill}" Margin="0,0,6,4" Background="Transparent"
+                                BorderBrush="{Binding Impact, Converter={StaticResource ImpactBrush}}"
+                                ToolTip="Expected effect. Most tweaks are small on their own; none of them is a magic FPS button.">
+                            <TextBlock Text="{Binding ImpactText}" FontSize="11"
+                                       Foreground="{Binding Impact, Converter={StaticResource ImpactBrush}}" />
                         </Border>
 
                         <!-- Status chip -->
@@ -83,6 +92,40 @@
                         <TextBlock Style="{StaticResource Icon}" FontSize="12" Text="&#xE946;" Margin="0,0,6,0"
                                    Foreground="{StaticResource MutedTextBrush}" />
                         <TextBlock Text="{Binding Note}" FontSize="12" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <!-- Technical details: exactly what gets changed -->
+                    <StackPanel Margin="0,6,0,0" Visibility="{Binding HasTechnicalDetails, Converter={StaticResource BoolToVis}}">
+                        <Button Style="{StaticResource GhostButton}" Padding="0,4" HorizontalAlignment="Left"
+                                Command="{Binding ToggleDetailsCommand}" Cursor="Hand">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock FontSize="10" Margin="0,0,6,0" Foreground="{StaticResource SubtleTextBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                            <Setter Property="Text" Value="&#xE76C;" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShowDetails}" Value="True">
+                                                    <Setter Property="Text" Value="&#xE70D;" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="What exactly changes" FontSize="12" Foreground="{StaticResource SubtleTextBrush}" />
+                            </StackPanel>
+                        </Button>
+                        <Border Margin="0,4,0,0" Padding="10,8" CornerRadius="6" Background="#0DFFFFFF"
+                                Visibility="{Binding ShowDetails, Converter={StaticResource BoolToVis}}">
+                            <ItemsControl ItemsSource="{Binding TechnicalDetails}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                                                 Padding="0" Margin="0,1" FontFamily="Consolas" FontSize="11.5" TextWrapping="Wrap"
+                                                 Foreground="{StaticResource SubtleTextBrush}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
                     </StackPanel>
 
                     <TextBlock Text="{Binding UnavailableReason}" Margin="0,8,0,0" FontSize="12" TextWrapping="Wrap"

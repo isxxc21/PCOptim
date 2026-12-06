@@ -18,7 +18,8 @@ reversible and described truthfully.
 
 ## Adding a tweak
 
-1. Create a class in `src/PCOpti/Tweaks/Gaming/` (or `SystemServices/`). For registry tweaks:
+1. Create a class in `src/PCOpti/Tweaks/Gaming/` (or `WindowsSettings/` for non-gaming Windows clean-ups, or
+   `SystemServices/`). For registry tweaks:
 
    ```csharp
    public sealed class MyTweak : RegistryTweak
@@ -27,8 +28,10 @@ reversible and described truthfully.
        public override string Id => "gaming.my-tweak";          // never change after release
        public override string Name => "Short name";
        public override string Description => "What it does, who it helps, and how much.";
-       public override TweakCategory Category => TweakCategory.Gaming;
-       public override RiskLevel RiskLevel => RiskLevel.Safe;
+       public override TweakCategory Category => TweakCategory.Gaming;   // Gaming, Windows or Services
+       public override string Group => "Input";                          // section heading on the page
+       public override TweakImpact Impact => TweakImpact.Small;          // be honest: QualityOfLife, Small, Noticeable, Varies, DiskSpace
+       public override RiskLevel RiskLevel => RiskLevel.Safe;            // Moderate/Advanced also need a Warning
        public override IReadOnlyList<RegistrySetting> Settings { get; } = new[]
        {
            new RegistrySetting(RegHive.CurrentUser, @"Software\...", "ValueName",
